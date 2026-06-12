@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Helpdesk Ticket Reassignment</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body class="login-only">
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Workflow">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">HD</div>
+          <div>
+            <p class="eyebrow">Helpdesk</p>
+            <h1>Ticket Transfer</h1>
+          </div>
+        </div>
+
+        <nav class="steps" aria-label="Process status">
+          <a class="step is-active" href="#connection" data-step-link="connection">
+            <span class="step-index">1</span>
+            <span>
+              <strong>Connect</strong>
+              <small>Login and API</small>
+            </span>
+          </a>
+          <a class="step" href="#source" data-step-link="source">
+            <span class="step-index">2</span>
+            <span>
+              <strong>Source</strong>
+              <small>Choose current owner</small>
+            </span>
+          </a>
+          <a class="step" href="#tickets" data-step-link="tickets">
+            <span class="step-index">3</span>
+            <span>
+              <strong>Tickets</strong>
+              <small>Status and count</small>
+            </span>
+          </a>
+          <a class="step" href="#target" data-step-link="target">
+            <span class="step-index">4</span>
+            <span>
+              <strong>Target</strong>
+              <small>Choose new owner</small>
+            </span>
+          </a>
+          <a class="step" href="#confirm" data-step-link="confirm">
+            <span class="step-index">5</span>
+            <span>
+              <strong>Confirm</strong>
+              <small>Review and assign</small>
+            </span>
+          </a>
+        </nav>
+
+        <div class="side-note">
+          <p>Nothing is changed until the final confirmation is typed.</p>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Operations console</p>
+            <h2>Reassign tickets with confidence</h2>
+          </div>
+          <div class="status-pill" id="connectionState">
+            <span class="dot"></span>
+            Not connected
+          </div>
+        </header>
+
+        <section class="panel" id="connection">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Step 1</p>
+              <h3>Login first</h3>
+            </div>
+            <button class="button ghost" id="logoutButton" type="button">Logout</button>
+          </div>
+
+          <div class="connection-status-block" id="connectionStatusBlock">
+            <div class="avatar" id="connectionAvatar">U</div>
+            <div class="info">
+              <p class="email" id="loggedInUserEmail">-</p>
+            </div>
+          </div>
+
+          <form class="grid-form" id="connectionForm">
+            <label class="field span-2" style="display: none;">
+              <span>API base URL</span>
+              <input id="baseUrlInput" name="baseUrl" type="text" autocomplete="off">
+            </label>
+
+            <label class="field">
+              <span>Email</span>
+              <input id="emailInput" name="email" type="email" autocomplete="username" placeholder="admin@example.com" required>
+            </label>
+
+            <label class="field">
+              <span>Password</span>
+              <input id="passwordInput" name="password" type="password" autocomplete="current-password" placeholder="Enter password" required>
+            </label>
+
+            <div class="actions span-2">
+              <button class="button primary" id="loadUsersButton" type="submit">Login and load users</button>
+              <span class="helper">Login creates the bearer token for this browser tab.</span>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel" id="source">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Step 2</p>
+              <h3>Source user</h3>
+            </div>
+            <span class="count-label" id="userCountLabel">0 users</span>
+          </div>
+
+          <div class="grid-form">
+            <label class="field span-2">
+              <span>Search users</span>
+              <input id="userSearchInput" type="search" placeholder="Search by name or ID" disabled>
+            </label>
+
+            <label class="field span-2">
+              <span>Source user</span>
+              <select id="sourceUserSelect" disabled>
+                <option value="">Load users first</option>
+              </select>
+            </label>
+
+            <div class="actions span-2">
+              <button class="button secondary" id="refreshCountsButton" type="button" disabled>Refresh counts</button>
+              <span class="helper">Select a source to see available tickets.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="tickets">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Step 3</p>
+              <h3>Tickets</h3>
+            </div>
+            <span class="count-label" id="availableCountLabel">0 available</span>
+          </div>
+
+          <div class="status-grid" id="statusGrid" aria-label="Ticket statuses"></div>
+
+          <div class="ticket-controls">
+            <label class="field">
+              <span>Tickets to transfer</span>
+              <input id="transferCountInput" type="number" min="0" value="0" disabled>
+            </label>
+            <button class="button secondary" id="previewButton" type="button" disabled>Load tickets</button>
+          </div>
+
+          <div class="table-wrap" aria-live="polite">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ticket ID</th>
+                  <th>Status / Date</th>
+                  <th>Subject</th>
+                </tr>
+              </thead>
+              <tbody id="ticketTableBody">
+                <tr>
+                  <td colspan="3" class="empty-cell">Choose a source user and status to preview tickets.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" id="target">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Step 4</p>
+              <h3>Target user</h3>
+            </div>
+          </div>
+
+          <label class="field">
+            <span>Target user</span>
+            <select id="targetUserSelect" disabled>
+              <option value="">Load users first</option>
+            </select>
+          </label>
+          <div class="target-error-msg" id="targetError">
+            Source and target users must be different.
+          </div>
+        </section>
+
+        <section class="panel" id="confirm">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Step 5</p>
+              <h3>Review</h3>
+            </div>
+          </div>
+
+          <div class="summary-grid">
+            <div>
+              <span>Source</span>
+              <strong id="summarySource">-</strong>
+            </div>
+            <div>
+              <span>Target</span>
+              <strong id="summaryTarget">-</strong>
+            </div>
+            <div>
+              <span>Status</span>
+              <strong id="summaryStatus">-</strong>
+            </div>
+            <div>
+              <span>Ticket count</span>
+              <strong id="summaryCount">0</strong>
+            </div>
+          </div>
+
+          <label class="field confirmation-field">
+            <span>Type YES to unlock reassignment</span>
+            <input id="confirmInput" type="text" autocomplete="off" placeholder="YES">
+          </label>
+
+          <div class="actions">
+            <button class="button danger" id="assignButton" type="button" disabled>Start reassignment</button>
+            <span class="helper">Assignments run one by one with a short pause between tickets.</span>
+          </div>
+
+          <div class="progress-area" aria-live="polite">
+            <div class="progress-track">
+              <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div class="progress-meta">
+              <span id="progressText">Waiting to start</span>
+              <span id="resultText">Success: 0 | Failed: 0</span>
+            </div>
+          </div>
+
+          <ol class="log-list" id="logList"></ol>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
